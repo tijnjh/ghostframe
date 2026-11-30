@@ -8,7 +8,7 @@ if (window.top === window) {
   const api: DesignCompareApi = {
     hasFigmaToken: () => ipcRenderer.invoke('figma:has-token'),
     setFigmaToken: token => ipcRenderer.invoke('figma:set-token', token),
-    renderFigmaFrame: link => ipcRenderer.invoke('figma:render', link),
+    renderFigmaFrame: (link, scale) => ipcRenderer.invoke('figma:render', link, scale),
     lens: {
       start: (x, y, zoom) => ipcRenderer.send('lens:start', x, y, zoom),
       move: (x, y) => ipcRenderer.send('lens:move', x, y),

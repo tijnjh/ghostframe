@@ -9,8 +9,11 @@ export interface DesignCompareApi {
   hasFigmaToken: () => Promise<boolean>
   /** Saves the token (encrypted when the OS supports it); an empty string forgets it. */
   setFigmaToken: (token: string) => Promise<void>
-  /** Renders the frame a Figma link points at to a PNG via the Figma REST API. */
-  renderFigmaFrame: (link: string) => Promise<RenderFrameResult>
+  /**
+   * Renders the frame a Figma link points at to a PNG via the Figma REST API, at `scale` image
+   * pixels per CSS pixel (pass the display's devicePixelRatio so the image is never resampled).
+   */
+  renderFigmaFrame: (link: string, scale: number) => Promise<RenderFrameResult>
   lens: {
     /** App window: the magnifier was picked up at this client position. */
     start: (x: number, y: number, zoom: number) => void

@@ -3,7 +3,7 @@ import { app, BrowserWindow, ipcMain, session, shell } from 'electron'
 import type { IpcMainInvokeEvent } from 'electron'
 import type { RenderFrameResult } from '../shared/api'
 import { parseFigmaNodeUrl } from '../shared/figma-url'
-import { renderFrame, RENDER_PIXEL_RATIO } from './figma'
+import { clampRenderScale, renderFrame } from './figma'
 import { attachMagnifier } from './magnifier'
 import { clearFigmaToken, getFigmaToken, setFigmaToken } from './token-store'
 
@@ -52,14 +52,15 @@ function registerIpc(): void {
     else clearFigmaToken()
   })
 
-  ipcMain.handle('figma:render', async (event, link: unknown): Promise<RenderFrameResult> => {
+  ipcMain.handle('figma:render', async (event, link: unknown, requestedScale: unknown): Promise<RenderFrameResult> => {
     assertFromApp(event)
     const ref = typeof link === 'string' ? parseFigmaNodeUrl(link) : null
     if (!ref) return { ok: false, error: 'Link has no node-id — copy a link to the frame (right-click → Copy link to selection)' }
     const token = getFigmaToken()
     if (!token) return { ok: false, error: 'No Figma token saved' }
     try {
-      return { ok: true, url: await renderFrame(ref, token), pixelRatio: RENDER_PIXEL_RATIO }
+      const scale = clampRenderScale(requestedScale)
+      return { ok: true, url: await renderFrame(ref, token, scale), pixelRatio: scale }
     }
     catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : String(error) }

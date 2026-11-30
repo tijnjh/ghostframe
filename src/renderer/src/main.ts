@@ -159,7 +159,9 @@ async function loadFigmaImage(link: string): Promise<void> {
   const request = ++renderRequest
   status = { text: 'Rendering frame in Figma…' }
   render()
-  const result = await window.api.renderFigmaFrame(link)
+  // Render at the display's pixel density so one image pixel maps to one screen pixel: no
+  // resampling, so 1px strokes stay as crisp as the site's own borders.
+  const result = await window.api.renderFigmaFrame(link, window.devicePixelRatio || 1)
   if (request !== renderRequest) return
   if (!result.ok) {
     status = { text: `Figma: ${result.error}`, warn: true }
@@ -388,6 +390,19 @@ setupMagnifier($('magnifier'), {
     persist()
   },
 })
+
+// ---------------------------------------------------------------- display density
+
+// Moving the window to a screen with different scaling changes devicePixelRatio: re-render the
+// Figma frame at the new density so it stays pixel-exact.
+function watchPixelRatio(): void {
+  const query = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+  query.addEventListener('change', () => {
+    if (image?.pixelRatio && hasToken && parseFigmaNodeUrl(settings.figma)) void loadFigmaImage(settings.figma.trim())
+    watchPixelRatio()
+  }, { once: true })
+}
+watchPixelRatio()
 
 // ---------------------------------------------------------------- start
 
