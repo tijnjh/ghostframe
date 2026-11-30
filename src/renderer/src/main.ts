@@ -68,6 +68,20 @@ full.addEventListener('change', () => {
   render()
 })
 
+const strokes = $<HTMLInputElement>('strokes')
+strokes.checked = settings.strokes
+strokes.addEventListener('change', () => {
+  settings.strokes = strokes.checked
+  persist()
+  syncStrokes()
+})
+
+/** Tells the site frame's preload whether to apply Figma strokes; resent on every page load. */
+function syncStrokes(): void {
+  siteFrame.contentWindow?.postMessage({ ghostframe: 'strokes', on: settings.strokes }, '*')
+}
+siteFrame.addEventListener('load', syncStrokes)
+
 function setNumber(key: (typeof numberFields)[number], value: number): void {
   settings[key] = value
   $<HTMLInputElement>(key).value = String(value)
@@ -159,7 +173,9 @@ async function loadFigmaImage(link: string): Promise<void> {
   const request = ++renderRequest
   status = { text: 'Rendering frame in Figma…' }
   render()
-  const result = await window.api.renderFigmaFrame(link)
+  // Render at the display's pixel density so one image pixel maps to one screen pixel: no
+  // resampling, so 1px strokes stay as crisp as the site's own borders.
+  const result = await window.api.renderFigmaFrame(link, window.devicePixelRatio || 1)
   if (request !== renderRequest) return
   if (!result.ok) {
     status = { text: `Figma: ${result.error}`, warn: true }

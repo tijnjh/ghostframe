@@ -1,8 +1,10 @@
 import { net } from 'electron'
 import type { FigmaNodeRef } from '../shared/figma-url'
 
-/** Frames are rendered at 2x so they stay sharp; the renderer divides by this to get CSS pixels. */
-export const RENDER_PIXEL_RATIO = 2
+/** The Figma images API accepts scales from 0.01 to 4. */
+export function clampRenderScale(scale: unknown): number {
+  return typeof scale === 'number' && Number.isFinite(scale) ? Math.min(4, Math.max(1, scale)) : 2
+}
 
 interface ImagesResponse {
   err?: string | null
@@ -11,11 +13,11 @@ interface ImagesResponse {
 }
 
 /** Asks the Figma REST API to render a single node to PNG and returns the (temporary) image URL. */
-export async function renderFrame(ref: FigmaNodeRef, token: string): Promise<string> {
+export async function renderFrame(ref: FigmaNodeRef, token: string, scale: number): Promise<string> {
   const endpoint = new URL(`https://api.figma.com/v1/images/${encodeURIComponent(ref.fileKey)}`)
   endpoint.searchParams.set('ids', ref.nodeId)
   endpoint.searchParams.set('format', 'png')
-  endpoint.searchParams.set('scale', String(RENDER_PIXEL_RATIO))
+  endpoint.searchParams.set('scale', String(scale))
 
   const res = await net.fetch(endpoint.toString(), { headers: { 'X-Figma-Token': token } })
   const body = (await res.json().catch(() => ({}))) as ImagesResponse
