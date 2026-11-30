@@ -405,6 +405,19 @@ setupMagnifier($('magnifier'), {
   },
 })
 
+// ---------------------------------------------------------------- display density
+
+// Moving the window to a screen with different scaling changes devicePixelRatio: re-render the
+// Figma frame at the new density so it stays pixel-exact.
+function watchPixelRatio(): void {
+  const query = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+  query.addEventListener('change', () => {
+    if (image?.pixelRatio && hasToken && parseFigmaNodeUrl(settings.figma)) void loadFigmaImage(settings.figma.trim())
+    watchPixelRatio()
+  }, { once: true })
+}
+watchPixelRatio()
+
 // ---------------------------------------------------------------- start
 
 // Deferred to the next frame: re-scaling can toggle the viewport's scrollbar, which would
