@@ -8,6 +8,8 @@ export interface Settings {
   height: number
   /** With an image design: size the site to the image's height so the whole page scrolls together. */
   full: boolean
+  /** Lay the site's CSS borders out like Figma inside strokes (border width taken out of the padding). */
+  strokes: boolean
   zoom: 'fit' | '1' | '0.75' | '0.5'
   opacity: number
   swipe: number
@@ -25,6 +27,7 @@ export const defaults: Settings = {
   width: 1440,
   height: 900,
   full: true,
+  strokes: false,
   zoom: 'fit',
   opacity: 50,
   swipe: 50,

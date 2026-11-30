@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { DesignCompareApi } from '../shared/api'
+import { setFigmaStrokes } from './figma-strokes'
 
 // This preload runs in every frame (nodeIntegrationInSubFrames), so it branches on where it is.
 
@@ -29,4 +30,11 @@ else if (window.parent === window.top && !/(^|\.)figma\.com$/.test(location.host
   const inject = () => (document.head ?? document.documentElement)?.appendChild(style)
   if (document.head) inject()
   else document.addEventListener('DOMContentLoaded', inject, { once: true })
+
+  // The app toggles "Figma strokes" by posting to this frame (see siteFrame in the renderer).
+  window.addEventListener('message', (event) => {
+    if (event.source !== window.parent) return
+    const data = event.data as { ghostframe?: unknown, on?: unknown } | null
+    if (data?.ghostframe === 'strokes') setFigmaStrokes(data.on === true)
+  })
 }

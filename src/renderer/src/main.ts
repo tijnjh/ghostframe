@@ -68,6 +68,20 @@ full.addEventListener('change', () => {
   render()
 })
 
+const strokes = $<HTMLInputElement>('strokes')
+strokes.checked = settings.strokes
+strokes.addEventListener('change', () => {
+  settings.strokes = strokes.checked
+  persist()
+  syncStrokes()
+})
+
+/** Tells the site frame's preload whether to apply Figma strokes; resent on every page load. */
+function syncStrokes(): void {
+  siteFrame.contentWindow?.postMessage({ ghostframe: 'strokes', on: settings.strokes }, '*')
+}
+siteFrame.addEventListener('load', syncStrokes)
+
 function setNumber(key: (typeof numberFields)[number], value: number): void {
   settings[key] = value
   $<HTMLInputElement>(key).value = String(value)
